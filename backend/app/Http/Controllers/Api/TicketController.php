@@ -11,10 +11,11 @@ use App\Http\Resources\TicketResource;
 use App\Models\Ticket;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class TicketController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): AnonymousResourceCollection
     {
         $this->authorize('viewAny', Ticket::class);
 
@@ -38,9 +39,9 @@ class TicketController extends Controller
             $query->where('status_id', $request->status_id);
         }
 
-        $tickets = $query->latest()->get();
+        $tickets = $query->latest()->latest('id')->paginate(20)->withQueryString();
 
-        return response()->json(TicketResource::collection($tickets));
+        return TicketResource::collection($tickets);
     }
 
     public function store(StoreTicketRequest $request, CreateTicketAction $action): JsonResponse

@@ -83,7 +83,6 @@ class TicketFeatureTest extends TestCase
         $response->assertStatus(200);
 
         // User 1 should only see 1 ticket
-        $this->assertCount(1, $response->json());
-        $this->assertEquals('Ticket 1', $response->json('0.title'));
+        $response->assertJsonCount(1, 'data')->assertJsonPath('data.0.title', 'Ticket 1');
     }
 }

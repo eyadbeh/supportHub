@@ -27,7 +27,7 @@ class TicketPolicy
     public function view(User $user, Ticket $ticket): bool
     {
         if ($user->hasRole('Support')) {
-            return true;
+            return $this->handlesDepartment($user, $ticket);
         }
 
         return $user->id === $ticket->user_id;
@@ -40,7 +40,7 @@ class TicketPolicy
 
     public function update(User $user, Ticket $ticket): bool
     {
-        return $user->hasRole('Support');
+        return $user->hasRole('Support') && $this->handlesDepartment($user, $ticket);
     }
 
     public function delete(User $user, Ticket $ticket): bool
@@ -50,6 +50,11 @@ class TicketPolicy
 
     public function assign(User $user, Ticket $ticket): bool
     {
-        return $user->hasRole('Support');
+        return $user->hasRole('Support') && $this->handlesDepartment($user, $ticket);
+    }
+
+    private function handlesDepartment(User $user, Ticket $ticket): bool
+    {
+        return $user->departments()->whereKey($ticket->department_id)->exists();
     }
 }

@@ -3,22 +3,26 @@ import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { ticketApi } from '../../../api/ticketApi';
 import { toast } from 'react-hot-toast';
+import Pagination from '@/components/Pagination';
 
 export default function TicketsListPage() {
   const [tickets, setTickets] = useState([]);
+  const [meta, setMeta] = useState(null);
+  const [page, setPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const { user } = useSelector((state) => state.auth);
   const hasSupportRole = user?.roles?.includes('Support');
 
   useEffect(() => {
-    fetchTickets();
-  }, []);
+    fetchTickets(page);
+  }, [page]);
 
-  const fetchTickets = async () => {
+  const fetchTickets = async (pageNumber) => {
     try {
       setIsLoading(true);
-      const data = await ticketApi.getAll();
-      setTickets(data);
+      const result = await ticketApi.getPage(pageNumber);
+      setTickets(result.tickets);
+      setMeta(result.meta);
     } catch (error) {
       console.error(error);
       toast.error('Failed to load tickets');
@@ -83,6 +87,8 @@ export default function TicketsListPage() {
           </div>
         )}
       </div>
+
+      <Pagination meta={meta} onPageChange={setPage} />
     </div>
   );
 }

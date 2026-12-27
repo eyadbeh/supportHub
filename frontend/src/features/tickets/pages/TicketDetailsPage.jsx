@@ -6,6 +6,8 @@ import { statusApi } from '../../../api/statusApi';
 import { useSelector } from 'react-redux';
 import { toast } from 'react-hot-toast';
 
+const isAgent = (user) => ['Support', 'Admin'].some(role => user?.roles?.includes(role));
+
 export default function TicketDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -17,8 +19,9 @@ export default function TicketDetailsPage() {
   const [replyMessage, setReplyMessage] = useState('');
   const [isReplying, setIsReplying] = useState(false);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+  const [isAssigning, setIsAssigning] = useState(false);
 
-  const hasAgentRole = user?.roles?.includes('Admin') || user?.roles?.includes('Support');
+  const hasAgentRole = isAgent(user);
 
   useEffect(() => {
     fetchTicket();
@@ -86,6 +89,20 @@ export default function TicketDetailsPage() {
     }
   };
 
+  const handleAssignToMe = async () => {
+    try {
+      setIsAssigning(true);
+      const updated = await ticketApi.update(id, { assigned_to: user.id });
+      setTicket(prev => ({ ...prev, assignee: updated.assignee }));
+      toast.success('Ticket assigned to you');
+    } catch (error) {
+      console.error(error);
+      toast.error('Failed to assign ticket');
+    } finally {
+      setIsAssigning(false);
+    }
+  };
+
   if (isLoading) {
     return <div className="p-8 text-center text-gray-500">Loading ticket...</div>;
   }
@@ -134,7 +151,7 @@ export default function TicketDetailsPage() {
             ticket.replies?.map(reply => (
               <div key={reply.id} className={`flex ${reply.user?.id === user.id ? 'justify-end' : 'justify-start'}`}>
                 <div className={`max-w-[80%] rounded-lg p-4 ${
-                  reply.user?.roles?.some(r => r.name === 'Support' || r.name === 'Admin') 
+                  isAgent(reply.user) 
                     ? 'bg-blue-50 dark:bg-blue-900/30 border border-blue-100 dark:border-blue-800' 
                     : 'bg-white dark:bg-gray-800 shadow-sm border border-gray-100 dark:border-gray-700'
                 }`}>
@@ -143,7 +160,7 @@ export default function TicketDetailsPage() {
                     <span className="text-xs text-gray-500 dark:text-gray-400">
                       {new Date(reply.created_at).toLocaleString()}
                     </span>
-                    {reply.user?.roles?.some(r => r.name === 'Support' || r.name === 'Admin') && (
+                    {isAgent(reply.user) && (
                       <span className="text-[10px] uppercase tracking-wider bg-blue-100 text-blue-700 dark:bg-blue-800 dark:text-blue-200 px-1.5 py-0.5 rounded">
                         Agent
                       </span>
@@ -234,6 +251,16 @@ export default function TicketDetailsPage() {
                 </select>
               </div>
 
+              {ticket.assignee?.id !== user.id && (
+                <button
+                  type="button"
+                  disabled={isAssigning}
+                  onClick={handleAssignToMe}
+                  className="w-full px-4 py-2 rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 transition-colors"
+                >
+                  {isAssigning ? 'Assigning...' : 'Assign to me'}
+                </button>
+              )}
             </div>
           )}
         </div>
