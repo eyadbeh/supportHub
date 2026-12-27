@@ -18,8 +18,8 @@ class SendTicketNotification
 
         // If the reply is from the ticket owner, notify the assigned agent
         if ($reply->user_id === $ticket->user_id) {
-            if ($ticket->assignedTo) {
-                $ticket->assignedTo->notify(new TicketRepliedNotification($reply));
+            if ($ticket->assignee) {
+                $ticket->assignee->notify(new TicketRepliedNotification($reply));
             }
         } else {
             // If the reply is from an agent, notify the ticket owner
@@ -38,8 +38,8 @@ class SendTicketNotification
     {
         $ticket = $event->ticket;
         // Notify the assigned agent
-        if ($ticket->assignedTo) {
-            $ticket->assignedTo->notify(new TicketAssignedNotification($ticket));
+        if ($ticket->assignee) {
+            $ticket->assignee->notify(new TicketAssignedNotification($ticket));
         }
     }
 }

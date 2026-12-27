@@ -1,10 +1,9 @@
 import api from './axios';
 
 export const ticketApi = {
-  getAll: async (filters = {}) => {
-    const params = new URLSearchParams(filters).toString();
-    const response = await api.get(`/tickets?${params}`);
-    return response.data.data || response.data;
+  getPage: async (page = 1) => {
+    const { data } = await api.get('/tickets', { params: { page } });
+    return { tickets: data.data, meta: data.meta };
   },
   getOne: async (id) => {
     const response = await api.get(`/tickets/${id}`);

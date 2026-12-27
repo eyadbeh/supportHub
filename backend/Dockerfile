@@ -24,8 +24,8 @@ WORKDIR /var/www/html
 # Copy composer files first (for Docker layer caching)
 COPY composer.json composer.lock ./
 
-# Install PHP dependencies
-RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist
+# Install PHP dependencies, with the dev packages because the demo seeders use factories
+RUN composer install --no-scripts --no-autoloader --prefer-dist
 
 # Copy application code
 COPY . .

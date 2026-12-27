@@ -52,9 +52,9 @@ Endpoints for managing support tickets.
 
 ### List Tickets
 `GET /tickets`
-Returns a list of tickets.
+Returns tickets in pages of 20, newest first. Use `?page=2` for the next page; `meta.total` and `meta.last_page` give the totals.
 - **User:** Returns only tickets they created.
-- **Support:** Returns tickets assigned to their active departments.
+- **Support:** Returns tickets of the departments they belong to.
 - **Admin:** Returns all tickets.
 
 ### Create Ticket
@@ -75,14 +75,15 @@ Opens a new support ticket.
 `GET /tickets/{id}`
 Returns full ticket details including the ticket's replies and activity log.
 
-### Change Ticket Status
-`PATCH /tickets/{id}/status`
-*(Requires Admin or Support Role)*
-Updates the status of a ticket (e.g., Open -> Closed).
+### Update Ticket
+`PUT /tickets/{id}`
+*(Admin, or a Support agent of the ticket's department)*
+Changes any of these fields: `status_id`, `assigned_to`, `priority`, `department_id`, `category_id`. A ticket can only be assigned to a support agent or an admin.
 **Payload:**
 ```json
 {
-  "status_id": 3
+  "status_id": 3,
+  "assigned_to": 2
 }
 ```
 

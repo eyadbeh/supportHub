@@ -1,6 +1,6 @@
 # SupportHub 🚀
 
-SupportHub is a robust, production-ready Help Desk and Ticket Management system built with **Laravel 11** and **React (Vite)**. It provides a secure, role-based platform for users to submit support requests, support agents to resolve them, and administrators to oversee the entire system.
+SupportHub is a help desk and ticket management system built with **Laravel 13** and **React 19 (Vite)**. Users submit support requests, agents resolve the tickets of their own departments, and administrators manage the whole system.
 
 ## 📸 Screenshots
 
@@ -30,9 +30,9 @@ SupportHub is a robust, production-ready Help Desk and Ticket Management system 
 ## 🌟 Key Features
 
 - **Role-Based Access Control (RBAC):** Granular permissions for Users, Support Agents, and Administrators using `spatie/laravel-permission`.
-- **Tenant/Department Isolation:** Support agents can be dynamically assigned to specific departments and only see tickets relevant to their expertise. Users can only ever see their own tickets.
-- **Ticket Lifecycle Management:** Create, assign, transfer, and resolve tickets with strict status transition rules.
-- **Real-time Activity Logging:** Every business action (role changes, ticket assignments, status updates) is securely tracked using `spatie/laravel-activitylog` and displayed in the Admin Dashboard.
+- **Department isolation:** Support agents only see and change tickets in the departments they belong to. Users only see their own tickets.
+- **Ticket lifecycle:** Create, assign, transfer and close tickets. Closed tickets do not accept replies.
+- **Activity log:** Role changes, ticket assignments and status updates are recorded using `spatie/laravel-activitylog` and displayed in the Admin Dashboard.
 - **Soft Deletes & Security:** Administrators can soft-delete user accounts to disable logins without destroying historical ticket data.
 - **Dark Mode UI:** A gorgeous, fully responsive React interface built with Tailwind CSS and `shadcn/ui` components that respects system light/dark mode preferences.
 - **Database Notifications:** Users and Agents receive built-in notifications when tickets are replied to or updated.
@@ -43,7 +43,7 @@ SupportHub is a robust, production-ready Help Desk and Ticket Management system 
 
 ### Backend (API)
 
-- **Framework:** Laravel 11 (PHP 8.2+)
+- **Framework:** Laravel 13 (PHP 8.4)
 - **Database:** MySQL 8.4
 - **Authentication:** Laravel Sanctum (Stateful SPA Cookies)
 - **Permissions:** Spatie Laravel Permission
@@ -51,9 +51,9 @@ SupportHub is a robust, production-ready Help Desk and Ticket Management system 
 
 ### Frontend (SPA)
 
-- **Framework:** React 18 + Vite
+- **Framework:** React 19 + Vite
 - **State Management:** Redux Toolkit
-- **Routing:** React Router v6
+- **Routing:** React Router v7
 - **Styling:** Tailwind CSS + shadcn/ui
 - **API Client:** Axios
 - **Forms:** React Hook Form + Zod validation
@@ -71,15 +71,20 @@ Docker will instantly spin up Nginx, PHP-FPM, MySQL, and the React frontend in i
 
 1. Install [Docker Desktop](https://docs.docker.com/desktop/).
 2. Clone the repository and navigate to the project root.
-3. Start the containers:
+3. Create the backend environment file:
+    ```bash
+    cp backend/.env.example backend/.env
+    ```
+4. Start the containers:
     ```bash
     docker compose up -d --build
     ```
-4. Run the database migrations and seeders inside the backend container:
+5. Generate the application key, then create the tables and demo data:
     ```bash
+    docker compose exec backend php artisan key:generate
     docker compose exec backend php artisan migrate:fresh --seed
     ```
-5. Access the application:
+6. Access the application:
     - **Frontend:** `http://localhost:5173`
     - **Backend API:** `http://localhost:8000/api`
 
@@ -121,9 +126,9 @@ Docker will instantly spin up Nginx, PHP-FPM, MySQL, and the React frontend in i
 
 If you ran the seeders (`php artisan db:seed`), you can log in with the following accounts:
 
-- **Admin:** `admin@example.com` / `password`
-- **Support Agent:** `support@example.com` / `password`
-- **Standard User:** `user@example.com` / `password`
+- **Admin:** `admin@supporthub.test` / `password`
+- **Support Agent:** `support@supporthub.test` / `password`
+- **Standard User:** `user@supporthub.test` / `password`
 
 ---
 

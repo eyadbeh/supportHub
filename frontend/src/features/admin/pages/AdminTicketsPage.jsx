@@ -3,26 +3,30 @@ import { Link } from 'react-router-dom';
 import { ticketApi } from '@/api/ticketApi';
 import { statusApi } from '@/api/statusApi';
 import { toast } from 'react-hot-toast';
+import Pagination from '@/components/Pagination';
 import { Loader2, ExternalLink } from 'lucide-react';
 
 export default function AdminTicketsPage() {
   const [tickets, setTickets] = useState([]);
+  const [meta, setMeta] = useState(null);
+  const [page, setPage] = useState(1);
   const [statuses, setStatuses] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState(null);
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    fetchData(page);
+  }, [page]);
 
-  const fetchData = async () => {
+  const fetchData = async (pageNumber) => {
     try {
       setIsLoading(true);
       const [ticketsData, statusesData] = await Promise.all([
-        ticketApi.getAll(),
+        ticketApi.getPage(pageNumber),
         statusApi.getAll(),
       ]);
-      setTickets(ticketsData);
+      setTickets(ticketsData.tickets);
+      setMeta(ticketsData.meta);
       setStatuses(statusesData);
     } catch (error) {
       console.error(error);
@@ -141,6 +145,8 @@ export default function AdminTicketsPage() {
           </table>
         </div>
       </div>
+
+      <Pagination meta={meta} onPageChange={setPage} />
     </div>
   );
 }
